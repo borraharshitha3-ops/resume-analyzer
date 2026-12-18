@@ -33,10 +33,26 @@
         }
         .error { background: #fff0f0; color: #c4373b; padding: 12px 14px; border-radius: 12px;
                  font-size: 13px; margin-bottom: 14px; }
-        .badge { display: inline-block; background: #f1ebff; color: #6d4aff; font-size: 12px;
-                 font-weight: 600; padding: 6px 12px; border-radius: 999px; margin-bottom: 12px; }
-        .preview { background: #faf9ff; border-radius: 14px; padding: 14px; font-size: 13px;
-                   line-height: 1.6; white-space: pre-wrap; max-height: 260px; overflow: auto; color: #3d3860; }
+
+        .score-wrap { display: flex; align-items: center; gap: 20px; }
+        .ring { width: 120px; height: 120px; border-radius: 50%; display: flex;
+                align-items: center; justify-content: center; flex-shrink: 0; }
+        .ring-inner { width: 92px; height: 92px; border-radius: 50%; background: #fff;
+                      display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .ring-inner b { font-size: 26px; }
+        .score-text h2 { font-size: 18px; }
+        .score-text p { font-size: 13px; color: #8a86a3; margin-top: 4px; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+        .chip { font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 999px; }
+        .good { background: #e6f8ef; color: #1b7f55; }
+        .bad { background: #ffeded; color: #c4373b; }
+        .neutral { background: #f1ebff; color: #6d4aff; }
+        .hint { font-size: 12px; color: #8a86a3; margin-top: 10px; }
+
+        .check { display: flex; justify-content: space-between; padding: 9px 0;
+                 border-bottom: 1px solid #f0edfa; font-size: 14px; }
+        .check:last-child { border-bottom: none; }
     </style>
 </head>
 <body>
@@ -53,7 +69,7 @@
                 <div class="error">{{ error }}</div>
             {% endif %}
 
-            <form method="POST" enctype="multipart/form-data">
+            <form method="POST" action="/#results" enctype="multipart/form-data">
                 <label>Your resume (PDF, max 2 MB)</label>
                 <input type="file" name="resume" accept=".pdf" required>
 
@@ -64,11 +80,70 @@
             </form>
         </div>
 
-        {% if preview %}
-        <div class="card">
-            <h3>✅ Resume read successfully</h3>
-            <span class="badge">{{ word_count }} words found</span>
-            <div class="preview">{{ preview }}</div>
+        {% if result %}
+        <div id="results">
+
+            <div class="card">
+                {% if result.score is none %}
+                    <h3>No skills found</h3>
+                    <p class="hint">I couldn't find any known skills in that job description. Try pasting the full text, including the requirements section.</p>
+                {% else %}
+                <div class="score-wrap">
+                    <div class="ring" style="background: conic-gradient({{ result.color }} {{ result.score }}%, #ece8f8 0);">
+                        <div class="ring-inner"><b>{{ result.score }}%</b></div>
+                    </div>
+                    <div class="score-text">
+                        <h2 style="color: {{ result.color }}">{{ result.label }}</h2>
+                        <p>You match {{ result.matched|length }} of the {{ result.jd_count }} skills this job asks for.</p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if result.score is not none %}
+            <div class="card">
+                <h3>✅ Skills you have</h3>
+                {% if result.matched %}
+                    <div class="chips">
+                        {% for s in result.matched %}<span class="chip good">{{ s }}</span>{% endfor %}
+                    </div>
+                {% else %}
+                    <p class="hint">None of the required skills were found in your resume.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h3>❌ Missing skills</h3>
+                {% if result.missing %}
+                    <div class="chips">
+                        {% for s in result.missing %}<span class="chip bad">{{ s }}</span>{% endfor %}
+                    </div>
+                    <p class="hint">Add a skill only if you really have experience with it, for example in a project or a course.</p>
+                {% else %}
+                    <p class="hint">Nothing missing. Great match!</p>
+                {% endif %}
+            </div>
+
+            {% if result.extra %}
+            <div class="card">
+                <h3>➕ Other skills on your resume</h3>
+                <div class="chips">
+                    {% for s in result.extra %}<span class="chip neutral">{{ s }}</span>{% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <div class="card">
+                <h3>📋 Resume checklist ({{ result.words }} words)</h3>
+                {% for name, ok in result.checks %}
+                <div class="check">
+                    <span>{{ name }}</span>
+                    <span>{{ "✅" if ok else "⚠️" }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
         </div>
         {% endif %}
     </div>
