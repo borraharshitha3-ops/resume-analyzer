@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resume Analyzer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', Arial, sans-serif; background: #f4f1ff; color: #1f1b3a; min-height: 100vh; }
+        .top {
+            background: linear-gradient(160deg, #6d4aff 0%, #a78bfa 100%);
+            border-radius: 0 0 32px 32px; padding: 32px 20px 70px; color: #fff; text-align: center;
+        }
+        .top h1 { font-size: 26px; font-weight: 700; }
+        .top p { font-size: 13px; opacity: .9; margin-top: 4px; }
+        .container { max-width: 560px; margin: -44px auto 40px; padding: 0 16px; }
+        .card { background: #fff; border-radius: 24px; padding: 22px; margin-bottom: 16px;
+                box-shadow: 0 10px 30px rgba(80, 50, 190, .1); }
+        .card h3 { font-size: 15px; margin-bottom: 14px; }
+        label { font-size: 13px; font-weight: 500; display: block; margin: 12px 0 6px; }
+        input[type=file], textarea {
+            width: 100%; border: 1.5px dashed #c9bcff; border-radius: 14px; padding: 14px;
+            font-family: inherit; font-size: 14px; background: #faf9ff; outline: none;
+        }
+        textarea { border-style: solid; border-color: #ece8f8; min-height: 150px; resize: vertical; }
+        textarea:focus { border-color: #8b6cff; background: #fff; }
+        .btn {
+            width: 100%; padding: 14px; border: none; border-radius: 14px; margin-top: 16px; cursor: pointer;
+            background: linear-gradient(135deg, #6d4aff, #8b6cff); color: #fff;
+            font-size: 15px; font-weight: 600; font-family: inherit;
+            box-shadow: 0 8px 20px rgba(109, 74, 255, .35);
+        }
+        .error { background: #fff0f0; color: #c4373b; padding: 12px 14px; border-radius: 12px;
+                 font-size: 13px; margin-bottom: 14px; }
+        .badge { display: inline-block; background: #f1ebff; color: #6d4aff; font-size: 12px;
+                 font-weight: 600; padding: 6px 12px; border-radius: 999px; margin-bottom: 12px; }
+        .preview { background: #faf9ff; border-radius: 14px; padding: 14px; font-size: 13px;
+                   line-height: 1.6; white-space: pre-wrap; max-height: 260px; overflow: auto; color: #3d3860; }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <h1>📄 Resume Analyzer</h1>
+        <p>See how well your resume matches a job</p>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h3>Upload and paste</h3>
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                <label>Your resume (PDF, max 2 MB)</label>
+                <input type="file" name="resume" accept=".pdf" required>
+
+                <label>Job description</label>
+                <textarea name="job_desc" placeholder="Paste the full job description here...">{{ job_desc or "" }}</textarea>
+
+                <button class="btn" type="submit">Analyze</button>
+            </form>
+        </div>
+
+        {% if preview %}
+        <div class="card">
+            <h3>✅ Resume read successfully</h3>
+            <span class="badge">{{ word_count }} words found</span>
+            <div class="preview">{{ preview }}</div>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
