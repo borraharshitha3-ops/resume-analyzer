@@ -32,4 +32,4 @@ Python, Flask, pypdf, regular expressions, HTML/CSS (Jinja2)
 - Suggestions for rewriting bullet points
 
 ## Live demo
-Coming soon
+(https://resumecheck-app.onrender.com)
